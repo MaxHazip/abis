@@ -6,12 +6,29 @@ from datetime import timedelta
 from django.utils import timezone
 from django.db import transaction, OperationalError
 import uuid
-from smtplib import SMTPException
-from celery.exceptions import SoftTimeLimitExceeded
+from smtplib import SMTPException, SMTPAuthenticationError, SMTPRecipientsRefused
+from celery.exceptions import SoftTimeLimitExceeded, TimeoutError
 from celery.utils.log import get_task_logger
 from functools import partial
 
+
 logger = get_task_logger(__name__)
+
+def get_safe_error_message(e: Exception) -> str:
+
+    match type(e).__name__:
+        case "SMTPAuthenticationError":
+            error = "SMTP authentication failed"
+        case "SMTPRecipientsRefused":
+            error = "SMTP recipient refused"
+        case "TimeoutError":
+            error = "SMTP connection timeout"
+        case "SoftTimeLimitExceeded":
+            error = "Soft time limit exceeded"
+        case _:
+            error = type(e).__name__  
+
+    return error
 
 def catch_bid(
     feedback_id: int
@@ -51,7 +68,9 @@ def catch_bid(
 
     except OperationalError as e:
 
-            pgcode = getattr(e.__cause__, 'pgcode', None)
+
+                
+            pgcode = getattr(e.__cause__, 'pgcode', None) or getattr(e.__cause__, 'sqlstate', None)
 
             if pgcode == '55P03':
 
@@ -192,16 +211,16 @@ def task_recovery(
 
         feedback.save()
 
-        feedback.refresh_from_db()
-
         if feedback.status == Feedback.Status.PENDING:
 
             transaction.on_commit(
                 partial(
                     logger.warning,
-                    "The stalled feedback %s has been restored. Status: %s",
+                    "The stalled feedback %s has been restored. Status: %s. Attempts count: %s. Next tetry is at: %s",
                     feedback_id,
-                    feedback.status
+                    feedback.status,
+                    feedback.started_attempts_count,
+                    feedback.next_retry_at
                 )
             )
 
@@ -264,17 +283,20 @@ def send_feedback_notification_task(
             fail_silently=False
         )
 
-    except (SMTPException, OSError, SoftTimeLimitExceeded) as e:
+    except (SMTPException, OSError, SoftTimeLimitExceeded) as e:          
+
+        error = get_safe_error_message(e=e)
+
         check_unsuccessful_sent_attempt(
             feedback_id=feedback.id,
             processing_token=token,
-            error=str(e)
+            error=error
         )
 
         logger.warning(
             "Admin email failed for feedback %s: %s",
             feedback_id,
-            type(e).__name__
+            error
         )
 
         return False
@@ -330,10 +352,13 @@ def send_feedback_notification_task(
             )
     
     except (SMTPException, OSError, SoftTimeLimitExceeded) as e:
+
+        client_error = get_safe_error_message(e=e)
+
         logger.warning(
             "Client email failed for feedback %s: %s",
             feedback_id,
-            type(e).__name__
+            client_error
         )
 
         return True

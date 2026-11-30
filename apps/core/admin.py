@@ -71,10 +71,10 @@ class ManufacturerAdmin(admin.ModelAdmin):
 
 @admin.register(models.Feedback)
 class FeedbackAdmin(admin.ModelAdmin):
-    list_display = ("last_name", "first_name", "middle_name", "phone_number", "email", "privacy" , "created_at")
-    list_filter = ("created_at",)
+    list_display = ("last_name", "first_name", "middle_name", "phone_number", "email", "privacy" , "created_at", "status", "started_attempts_count")
+    list_filter = ("created_at", "status")
     search_fields = ("last_name", "first_name", "middle_name" , "phone_number", "email")
-    readonly_fields = ("last_name", "first_name", "middle_name", "phone_number", "email", "text", "privacy" , "created_at")
+    readonly_fields = ("last_name", "first_name", "middle_name", "phone_number", "email", "text", "privacy" , "created_at", "status", "processing_expires_at", "next_retry_at", "started_attempts_count", "last_error", "processing_token")
     date_hierarchy = "created_at"
 
 

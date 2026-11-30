@@ -21,7 +21,7 @@ import queue
 from copy import copy
 from django.db import OperationalError
 from unittest.mock import patch, call
-from smtplib import SMTPException
+from smtplib import SMTPException, SMTPAuthenticationError
 from redis.exceptions import ConnectionError
 from django.test import TestCase
 from kombu.exceptions import OperationalError as KombuOperationalError
@@ -911,7 +911,10 @@ def test_send_feedback_notification_task_smtp_error(
     feedback.email = "dsamkaaw@example.com"
     feedback.save()
 
-    smtp_error = SMTPException("SMTP connection failed")
+    smtp_error = SMTPAuthenticationError(
+        msg="SMTP connection failed",
+        code=500   
+    )
 
     with patch(
         "apps.core.tasks.send_mail",
@@ -932,7 +935,7 @@ def test_send_feedback_notification_task_smtp_error(
         assert feedback.next_retry_at <= after_time
         assert feedback.processing_token is None
         assert feedback.processing_expires_at is None
-        assert feedback.last_error == "SMTP connection failed"
+        assert feedback.last_error == "SMTP authentication failed"
         assert mock_send_mail.call_count == 1
 
 @pytest.mark.django_db
@@ -994,7 +997,7 @@ def test_send_feedback_notification_task_timeout_error(
         assert feedback.next_retry_at <= after_time
         assert feedback.processing_token is None
         assert feedback.processing_expires_at is None
-        assert feedback.last_error == "A connection attempt failed because the connected party did not properly respond after a period of time..."
+        assert feedback.last_error == "SMTP connection timeout"
         assert mock_send_mail.call_count == 1
 
 @pytest.mark.django_db
@@ -1350,7 +1353,7 @@ def test_send_feedback_notification_task_soft_time_limit(
         assert feedback.next_retry_at <= after_time
         assert feedback.processing_expires_at is None
         assert feedback.processing_token is None
-        assert feedback.last_error == "SoftTimeLimitExceeded('Задача задерживается',)"
+        assert feedback.last_error == "Soft time limit exceeded"
         mock_mail.assert_called_once()
 
 @pytest.mark.django_db

@@ -26,12 +26,9 @@ def catch_bid(
                 or feedback.started_attempts_count >= 5
             ):
 
-                transaction.on_commit(
-                    partial(
-                        logger.debug,
-                        "Capture request %s rejected",
-                        feedback_id
-                    )
+                logger.debug(
+                    "Capture request %s rejected",
+                    feedback_id
                 )
                 
                 return None
@@ -195,13 +192,30 @@ def task_recovery(
 
         feedback.save()
 
-        transaction.on_commit(
-            partial(
-                logger.warning,
-                "The stalled feedback %s has been restored",
-                feedback_id
+        feedback.refresh_from_db()
+
+        if feedback.status == Feedback.Status.PENDING:
+
+            transaction.on_commit(
+                partial(
+                    logger.warning,
+                    "The stalled feedback %s has been restored. Status: %s",
+                    feedback_id,
+                    feedback.status
+                )
             )
-        )
+
+        else:
+
+            transaction.on_commit(
+                partial(
+                    logger.error,
+                    "The number of attempts for feedback %s has been exhausted. Status: %s",
+                    feedback_id,
+                    feedback.status
+                )
+            )
+
 
         return True
 
@@ -314,8 +328,6 @@ def send_feedback_notification_task(
                 "Mail for feedback %s not sent to client",
                 feedback_id
             )
-
-            return True
     
     except (SMTPException, OSError, SoftTimeLimitExceeded) as e:
         logger.warning(
@@ -326,8 +338,7 @@ def send_feedback_notification_task(
 
         return True
     
-    if mails != 0:
-        return True
+    return True
 
     
 

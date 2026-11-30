@@ -1370,7 +1370,7 @@ def test_send_feedback_notification_task_client_email_error(
         ]
     ) as mock_email:
 
-        send_feedback_notification_task(feedback_id=feedback.id)
+        assert send_feedback_notification_task(feedback_id=feedback.id)
 
         feedback.refresh_from_db()
 
@@ -1394,6 +1394,9 @@ def test_capture_log_after_rollback(
     caplog,
     feedback: Feedback
 ):
+
+    caplog.set_level(logging.INFO, logger="apps.core.tasks")
+    
     with pytest.raises(OperationalError):
 
         with transaction.atomic():
@@ -1411,9 +1414,9 @@ def test_capture_log_after_rollback(
     assert feedback.status == Feedback.Status.PENDING
     assert feedback.started_attempts_count == 0
 
-    assert all(
+    assert not any(
         record.levelno == logging.INFO
-        and f"Feedback {feedback.id} catched" not in record.getMessage()
+        and f"Feedback {feedback.id} catched" in record.getMessage()
         for record in caplog.records
     )
 
@@ -1423,14 +1426,26 @@ def test_capture_log_after_succes(
     feedback: Feedback
 ):
 
+    caplog.set_level(logging.INFO, logger="apps.core.tasks")
+
     with transaction.atomic():
     
         catch_bid(feedback_id=feedback.id)
 
+        assert not any(
+            record.levelno == logging.INFO
+            and f"Feedback {feedback.id} catched" in record.getMessage()
+            for record in caplog.records
+        )
+
+        
+
     feedback.refresh_from_db()
 
-    assert all(
+    assert any(
         record.levelno == logging.INFO
         and f"Feedback {feedback.id} catched" in record.getMessage()
         for record in caplog.records
     )
+
+    assert feedback.status == Feedback.Status.PROCESSING

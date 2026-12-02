@@ -7,7 +7,7 @@ from django.utils import timezone
 from django.db import transaction, OperationalError
 import uuid
 from smtplib import SMTPException, SMTPAuthenticationError, SMTPRecipientsRefused
-from celery.exceptions import SoftTimeLimitExceeded, TimeoutError
+from celery.exceptions import SoftTimeLimitExceeded
 from celery.utils.log import get_task_logger
 from functools import partial
 

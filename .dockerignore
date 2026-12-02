@@ -13,3 +13,10 @@ venv
 node_modules
 media
 *.sqlite3
+static/dist/
+staticfiles/
+*.dump
+*.sql
+.pytest_cache/
+celerybeat-schedule*
+celerybeat.pid

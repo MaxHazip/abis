@@ -1,6 +1,4 @@
-FROM python:3.12.4-slim AS backend
-
-COPY --from=frontend /app/static/dist /app/static/dist
+FROM python:3.12.4-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1

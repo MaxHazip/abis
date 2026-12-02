@@ -32,7 +32,7 @@ services:
     image: abis:production
     build:
       context: .
-      dockerfile: Dockerfile
+      dockerfile: Dockerfile.prod
     container_name: abis_web
     restart: unless-stopped
     command: sh -c "python manage.py migrate --noinput && python manage.py collectstatic --noinput && gunicorn config.wsgi:application --bind 0.0.0.0:8000"
@@ -70,7 +70,9 @@ services:
       
   celery:
     image: abis:production
-    build: .
+    build: 
+      context: .
+      dockerfile: Dockerfile.prod
     container_name: abis_celery
     command: celery -A config worker -l info --concurrency=2
     env_file:
@@ -86,7 +88,9 @@ services:
 
   celery-beat:
     image: abis:production
-    build: .
+    build:
+      context: .
+      dockerfile: Dockerfile.prod
     container_name: abis_celery_beat
     restart: unless-stopped
     command: celery -A config beat -l info

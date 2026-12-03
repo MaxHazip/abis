@@ -28,6 +28,18 @@ services:
     networks:
       - app-network
 
+  migrate:
+    image: abis:production
+    command: python manage.py migrate --noinput
+    restart: "no"
+    env_file:
+      - .env
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - app-network
+
   web:
     image: abis:production
     build:
@@ -35,7 +47,7 @@ services:
       dockerfile: Dockerfile.prod
     container_name: abis_web
     restart: unless-stopped
-    command: sh -c "python manage.py migrate --noinput && python manage.py collectstatic --noinput && gunicorn config.wsgi:application --bind 0.0.0.0:8000"
+    command: sh -c "python manage.py collectstatic --noinput && gunicorn config.wsgi:application --bind 0.0.0.0:8000"
     volumes:
       - static_volume:/app/staticfiles  
       - media_volume:/app/media    
@@ -48,9 +60,10 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
     networks:
       - app-network
-
 
   nginx:
     image: nginx:alpine
@@ -70,9 +83,6 @@ services:
       
   celery:
     image: abis:production
-    build: 
-      context: .
-      dockerfile: Dockerfile.prod
     container_name: abis_celery
     command: celery -A config worker -l info --concurrency=2
     env_file:
@@ -82,18 +92,19 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
     restart: unless-stopped
     networks:
       - app-network
 
   celery-beat:
     image: abis:production
-    build:
-      context: .
-      dockerfile: Dockerfile.prod
     container_name: abis_celery_beat
     restart: unless-stopped
-    command: celery -A config beat -l info
+    command: celery -A config beat -l info --schedule=/app/beat/celerybeat-schedule
+    volumes:
+      - celery_beat:/app/beat
     env_file:
       - .env
     depends_on:
@@ -101,6 +112,8 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
     networks:
       - app-network
 
@@ -108,6 +121,7 @@ volumes:
   postgres_data:
   static_volume:
   media_volume:
+  celery_beat:
 
 networks:
   app-network:

@@ -40,7 +40,13 @@ COPY . .
 
 COPY --from=frontend /app/static/dist /app/static/dist
 
-RUN mkdir -p /app/media /app/static
+RUN groupadd --gid 10001 app \
+    && useradd --uid 10001 --gid app --create-home app \
+    && mkdir -p /app/media /app/staticfiles /app/beat \
+    && chown -R app:app /app/media /app/staticfiles /app/beat \
+    && chmod 755 /app/media /app/staticfiles /app/beat
+
+USER app
 
 EXPOSE 8000
 

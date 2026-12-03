@@ -1274,6 +1274,16 @@ class PageTests(TestCase):
             self.assertIn(feedback_from_db.id, feedback_ids)
             mock_delay.assert_called_once_with(feedback_from_db.id)
 
+    def test_health_check(self):
+
+        response =  self.client.get("/health/")
+        
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json(), {"status": "ok"})
+
+        
+
+
 @pytest.mark.django_db(transaction=True)
 def test_feedback_dispatch_after_commit(
     client

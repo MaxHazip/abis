@@ -68,7 +68,7 @@ def submit_form(request):
     
     return render(request, "includes/feedback_form_partial.html", {"form": form})
 
-require_GET
+@require_GET
 def health_check(request):
 
     return JsonResponse(

@@ -10,6 +10,7 @@ from kombu.exceptions import OperationalError
 import logging
 from django.db import transaction
 from functools import partial
+from django.http import JsonResponse
 
 logger = logging.getLogger(__name__)
 
@@ -66,3 +67,13 @@ def submit_form(request):
             })
     
     return render(request, "includes/feedback_form_partial.html", {"form": form})
+
+require_GET
+def health_check(request):
+
+    return JsonResponse(
+        {
+            "status": "ok"
+        },
+        status=200
+    )

@@ -1,82 +1,46 @@
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener("DOMContentLoaded", function initializeCarousel() {
+    const track = document.querySelector(".carousel-track");
+    const wrapper = document.querySelector(".carousel-track-wrapper");
+    const prevBtn = document.querySelector(".prev-btn");
+    const nextBtn = document.querySelector(".next-btn");
+    const thumb = document.querySelector(".carousel-scrollbar-thumb");
+    const scrollTrack = document.querySelector(".carousel-scrollbar-track");
 
-    const track = document.querySelector(".carousel-track")
-    const wrapper = document.querySelector(".carousel-track-wrapper")
-    const prevBtn = document.querySelector(".prev-btn")
-    const nextBtn = document.querySelector(".next-btn")
-    const thumb = document.querySelector(".carousel-scrollbar-thumb")
-    const scrollTrack = document.querySelector(".carousel-scrollbar-track")
+    if (!track || !wrapper || !prevBtn || !nextBtn) return;
 
-    if (!track || !wrapper || !prevBtn || !nextBtn) {
-
-        console.log("error 1")
-        return
-
-    } 
-
-    let currentTranslate = 0
-    const gap = 35
+    let currentTranslate = 0;
 
     function updateCarousel() {
+        const maxTranslate = Math.max(0, track.scrollWidth - wrapper.clientWidth);
+        currentTranslate = Math.min(maxTranslate, Math.max(0, currentTranslate));
+        track.style.transform = `translateX(${-currentTranslate}px)`;
 
-        const maxTranslate = track.scrollWidth - wrapper.clientWidth
+        prevBtn.disabled = currentTranslate <= 0;
+        nextBtn.disabled = currentTranslate >= maxTranslate;
 
-        if (currentTranslate < 0) currentTranslate = 0;
-        if (currentTranslate > maxTranslate) currentTranslate = maxTranslate;
-
-        track.style.transform = `translateX(-${currentTranslate}px)`
-
-        if (maxTranslate > 0) {
-
-            const progress = currentTranslate / maxTranslate
-
-            const maxThumbTranslate = scrollTrack.clientWidth - thumb.clientWidth - 20
-            const thumbTranslate = progress * maxThumbTranslate
-
-            thumb.style.transform = `translateX(${thumbTranslate}px)`
-
+        if (thumb && scrollTrack) {
+            const style = window.getComputedStyle(scrollTrack);
+            const padding = (parseFloat(style.paddingLeft) || 0) +
+                (parseFloat(style.paddingRight) || 0);
+            const maxThumbTranslate = Math.max(0,
+                scrollTrack.clientWidth - thumb.clientWidth - padding);
+            const progress = maxTranslate > 0 ? currentTranslate / maxTranslate : 0;
+            thumb.style.transform = `translateX(${progress * maxThumbTranslate}px)`;
         }
-
     }
 
-    nextBtn.addEventListener('click', () => {
+    function moveCarousel(direction) {
+        const card = track.querySelector(".carousel-card");
+        if (!card) return;
 
-        const card = document.querySelector(".carousel-card")
-
-        if (!card) {
-
-            console.log("error 2")
-            return
-
-        }
-
-        const step = card.clientWidth + gap
-        currentTranslate += step
-        updateCarousel()
-
-    })
-
-    prevBtn.addEventListener('click', () => {
-
-        const card = document.querySelector(".carousel-card")
-
-        
-        if (!card) {
-
-            console.log("error 2")
-            return
-
-        }
-
-        const step = card.clientWidth + gap
-        currentTranslate -= step
-        updateCarousel()
-
-    })
-
-    window.addEventListener('resize', () => {
-        
+        const gap = parseFloat(window.getComputedStyle(track).columnGap) || 0;
+        const step = card.getBoundingClientRect().width + gap;
+        currentTranslate += direction * step;
         updateCarousel();
-    });
+    }
 
-})
+    nextBtn.addEventListener("click", () => moveCarousel(1));
+    prevBtn.addEventListener("click", () => moveCarousel(-1));
+    window.addEventListener("resize", updateCarousel);
+    updateCarousel();
+});

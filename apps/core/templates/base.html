@@ -3,12 +3,8 @@
 <!DOCTYPE html>
 <html lang="ru" id="top">
 <head>
-    {% if debug %}
-        {% vite_hmr_client %}
-        {% vite_asset "src/js/main.js" %}
-    {% else %}
-        {% vite_asset "static/src/js/main.js" %}
-    {% endif %}
+    {% vite_hmr_client %}
+    {% vite_asset "static/src/js/main.js" %}
     
     <script src="https://cdn.jsdelivr.net/npm/htmx.org@2.0.10/dist/htmx.min.js"></script>
     <script src="//unpkg.com/alpinejs" defer></script>

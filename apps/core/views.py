@@ -64,6 +64,7 @@ def submit_form(request):
             'includes/feedback_form_partial.html',
             {
                 "form": empty_form,
+                "feedback_success": True,
             })
     
     return render(request, "includes/feedback_form_partial.html", {"form": form})

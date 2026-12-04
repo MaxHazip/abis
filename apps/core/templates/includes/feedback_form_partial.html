@@ -12,4 +12,13 @@
         <p>{{ form.text.errors }}{{ form.text }}</p>
         <p class="privacy_row">{{ form.privacy.errors }}{{ form.privacy }}{{ form.privacy.label_tag }}</p>
     <input type="submit" class="form_submit_button" value="Отправить">
+    {% if feedback_success %}
+        <div class="feedback_success" role="status" aria-live="polite" aria-atomic="true">
+            <span class="feedback_success_icon" aria-hidden="true">✓</span>
+            <div>
+                <strong>Заявка успешно отправлена!</strong>
+                <span>Спасибо! Мы свяжемся с вами.</span>
+            </div>
+        </div>
+    {% endif %}
 </form>

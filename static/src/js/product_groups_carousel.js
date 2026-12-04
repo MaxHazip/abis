@@ -32,21 +32,25 @@ document.addEventListener("DOMContentLoaded", () => {
             thumb.style.left = `${(max ? position / max : 0) * (1 - width) * 100}%`;
         }
         const buttons = Array.from(dots.children);
-        const page = position >= max - 1 && max > 0 ? buttons.length - 1 :
-            Math.min(buttons.length - 1, Math.round(position / (step() * 2 || 1)));
+        const pageCount = Math.ceil(cards.length / 2);
+        const page = position >= max - 1 && max > 0 ? pageCount - 1 :
+            Math.min(pageCount - 1, Math.round(position / (step() * 2 || 1)));
+        const firstPage = Math.max(0, Math.min(page - 1, pageCount - buttons.length));
         buttons.forEach((button, index) => {
-            if (index === page) button.setAttribute("aria-current", "true");
+            const targetPage = firstPage + index;
+            button.dataset.page = targetPage;
+            button.setAttribute("aria-label", `Страница товаров ${targetPage + 1} из ${pageCount}`);
+            if (targetPage === page) button.setAttribute("aria-current", "true");
             else button.removeAttribute("aria-current");
         });
     }
     function rebuildDots() {
         dots.replaceChildren();
         if (mobile.matches && !expanded) {
-            for (let index = 0; index < Math.ceil(cards.length / 2); index++) {
+            for (let index = 0; index < Math.min(3, Math.ceil(cards.length / 2)); index++) {
                 const button = document.createElement("button");
                 button.type = "button";
-                button.setAttribute("aria-label", `Страница товаров ${index + 1}`);
-                button.addEventListener("click", () => scrollTo(index * step() * 2));
+                button.addEventListener("click", () => scrollTo(Number(button.dataset.page) * step() * 2));
                 dots.append(button);
             }
         }

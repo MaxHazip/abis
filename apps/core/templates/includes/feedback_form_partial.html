@@ -5,6 +5,11 @@
     hx-swap="outerHTML"    
 >
         {% csrf_token %}
-        {{ form.as_p }}
+        {{ form.non_field_errors }}
+        <p>{{ form.full_name.errors }}{{ form.last_name.errors }}{{ form.first_name.errors }}{{ form.middle_name.errors }}{{ form.full_name }}</p>
+        <p>{{ form.phone_number.errors }}{{ form.phone_number }}</p>
+        <p>{{ form.email.errors }}{{ form.email }}</p>
+        <p>{{ form.text.errors }}{{ form.text }}</p>
+        <p class="privacy_row">{{ form.privacy.errors }}{{ form.privacy }}{{ form.privacy.label_tag }}</p>
     <input type="submit" class="form_submit_button" value="Отправить">
 </form>

@@ -3,6 +3,24 @@ from . import models
 
 class FeedbackForm(forms.ModelForm):
 
+    full_name = forms.CharField(
+        required=False,
+        max_length=212,
+        widget=forms.TextInput(attrs={
+            'placeholder': 'ФИО', 'class': 'form_last_name',
+            'autocomplete': 'name', 'aria-label': 'ФИО', 'required': True,
+        }),
+    )
+
+    def __init__(self, data=None, *args, **kwargs):
+        # Preserve the existing model fields and legacy POST format.
+        if data is not None and 'full_name' in data:
+            data = data.copy()
+            parts = data['full_name'].split(maxsplit=2)
+            for index, field in enumerate(('last_name', 'first_name', 'middle_name')):
+                data[field] = parts[index] if index < len(parts) else ''
+        super().__init__(data, *args, **kwargs)
+
     class Meta: 
         model = models.Feedback
         fields = [
@@ -17,8 +35,9 @@ class FeedbackForm(forms.ModelForm):
         widgets = {
             'text': forms.Textarea(
                 attrs={
-                    'rows':5,
-                    'placeholder': "Текст сообщения",
+                    'rows':1,
+                    'placeholder': "По какому вопросу",
+                    'aria-label': "По какому вопросу",
                     'class': "form_message"
                 }
             ),
@@ -43,12 +62,14 @@ class FeedbackForm(forms.ModelForm):
             'phone_number': forms.TextInput(
                 attrs={
                     'placeholder': "Номер телефона",
+                    'aria-label': "Номер телефона",
                     'class': "form_phone"
                 }
             ),
             'email': forms.TextInput(
                 attrs={
-                    'placeholder': "Адрес электронной почты",
+                    'placeholder': "Электронная почта",
+                    'aria-label': "Электронная почта",
                     'class': "form_email"
                 }
             ),

@@ -1,12 +1,16 @@
 <section class="container catalog-carousel-section" id="products">
     <div class="catalog">
+        <div class="catalog_mobile_header">
+            <h2>Наши товары</h2>
+            <button type="button" class="catalog_toggle" aria-label="Показать все товары" aria-expanded="false" aria-controls="catalog-track"></button>
+        </div>
         <div class="carousel_container">
             <button type="button" class="carousel-btn prev-btn" aria-label="Предыдущие товары"></button>
             <div class="carousel-track-wrapper">
-                <div class="carousel-track">
+                <div class="carousel-track" id="catalog-track">
                     {% for product_group in product_groups %}
                         <div class="carousel-card">
-                            <img src="{{ product_group.image.url }}" alt="Изображение продуктовой группы">
+                            {% if product_group.image %}<img src="{{ product_group.image.url }}" alt="" loading="lazy">{% endif %}
                             <p class="product-group_title">{{ product_group.name }}</p>
                         </div>
                     {% endfor %}        
@@ -14,7 +18,8 @@
             </div>
             <button type="button" class="carousel-btn next-btn" aria-label="Следующие товары"></button>
         </div>
-        <div class="carousel-scrollbar-track">
+        <div class="catalog_dots" aria-label="Страницы товаров"></div>
+        <div class="carousel-scrollbar-track" aria-hidden="true">
             <div class="carousel-scrollbar-thumb"></div>
         </div>
     </div>

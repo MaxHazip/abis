@@ -1,7 +1,12 @@
-<section class="hero-slider">
+<section class="hero-slider" aria-label="Предложения компании">
     <div class="slider-wrapper">
         {% for slide in slider %}
-        <div class="slide" style="background-image:url('{{ slide.image.url }}')"></div>
+        <div class="slide{% if slide.mobile_image %} has-mobile-image{% endif %}">
+            <picture>
+                {% if slide.mobile_image %}<source media="(max-width: 699px)" srcset="{{ slide.mobile_image.url }}">{% endif %}
+                <img src="{{ slide.image.url }}" alt="{{ slide.title|default:'Предложение компании' }}">
+            </picture>
+        </div>
         {% endfor %}
     </div>
 </section>

@@ -1,12 +1,15 @@
-<nav class="nav header_nav">
+<nav class="nav header_nav" aria-label="Основная навигация">
     {% if site_settings.logo_header %}
-    <img src="{{ site_settings.logo_header.url }}" alt="Логотип сайта" class="header_logo">
+    <img src="{{ site_settings.logo_header.url }}" alt="Логотип сайта" class="header_logo desktop_logo">
     {% endif %}
-    <ul class="main_nav_list">
+    <button type="button" class="mobile_menu_toggle" aria-label="Открыть меню" aria-expanded="false" aria-controls="main-navigation">
+        {% if site_settings.logo_header %}<img src="{{ site_settings.logo_header.url }}" alt="" class="header_logo">{% else %}Меню{% endif %}
+    </button>
+    <ul class="main_nav_list" id="main-navigation">
         <li class="main_nav_list_item"><a href="#about">О компании</a></li>
         <li class="main_nav_list_item"><a href="#manufacturers">Производители</a></li>
         <li class="main_nav_list_item"><a href="#products">Товары</a></li>
         <li class="main_nav_list_item"><a href="#clients">Наши клиенты</a></li>
-        <li class="main_nav_list_item"><a href="#feedback">Связаться с нами</a></li>
+        <li class="main_nav_list_item"><a href="#our_feedback">Связаться с нами</a></li>
     </ul>
 </nav>

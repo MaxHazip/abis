@@ -296,6 +296,13 @@ class HeroSlider(models.Model):
         upload_to="slider",
         verbose_name="Фоновое изображение"
     )
+    mobile_image = models.ImageField(
+        upload_to="slider/mobile/",
+        verbose_name="Изображение для телефона",
+        blank=True,
+        null=True,
+        help_text="Портретный баннер. Если не задан, используется основное изображение."
+    )
     position = models.PositiveIntegerField(
         default=0,
         verbose_name="Поизиция в слайдере"

@@ -1,17 +1,17 @@
 <div class="feedback_container container" id="our_feedback">
-    <h2 class="form_title">Будем <span>рады</span> дальнейшему<br> сотрудничеству</h2>
+    <h2 class="form_title">Будем <span>рады</span> дальнейшему <span class="form_title_break"></span>сотрудничеству</h2>
     <div class="form_wrapper">
         <div class="form_and_contacts">
             <div class="contacts">
                 <h3 class="contacts_title">Наши контакты:</h3>
-                <a href="tel:{{ contacts.main_phone }}" class="form_phone_contact">+7 (909) 032 33 22</a>
-                <a href="mailto:{{ contacts.email }}" class="form_mail">a.a.kharchenko@yandex.ru</a>
+                <a href="tel:{{ contacts.main_phone }}" class="form_phone_contact">{{ contacts.main_phone }}</a>
+                <a href="mailto:{{ contacts.email }}" class="form_mail">{{ contacts.email }}</a>
             </div>
             <div class="form_block">
                 <h3 class="form_block_title">Оставьте сообщение, чтоб мы вам перезвонили!</h3>
                 {% include "./feedback_form_partial.html" with form=form %}
             </div>
         </div>
-        <iframe src="{{ contacts.map_code }}" class="yandex_maps"></iframe>
+        {% if contacts.map_code %}<iframe src="{{ contacts.map_code }}" class="yandex_maps" title="Карта расположения компании" loading="lazy"></iframe>{% endif %}
     </div>
 </div>

@@ -1,46 +1,70 @@
-document.addEventListener("DOMContentLoaded", function initializeCarousel() {
-    const track = document.querySelector(".carousel-track");
-    const wrapper = document.querySelector(".carousel-track-wrapper");
-    const prevBtn = document.querySelector(".prev-btn");
-    const nextBtn = document.querySelector(".next-btn");
-    const thumb = document.querySelector(".carousel-scrollbar-thumb");
-    const scrollTrack = document.querySelector(".carousel-scrollbar-track");
-
-    if (!track || !wrapper || !prevBtn || !nextBtn) return;
-
-    let currentTranslate = 0;
-
-    function updateCarousel() {
-        const maxTranslate = Math.max(0, track.scrollWidth - wrapper.clientWidth);
-        currentTranslate = Math.min(maxTranslate, Math.max(0, currentTranslate));
-        track.style.transform = `translateX(${-currentTranslate}px)`;
-
-        prevBtn.disabled = currentTranslate <= 0;
-        nextBtn.disabled = currentTranslate >= maxTranslate;
-
-        if (thumb && scrollTrack) {
-            const style = window.getComputedStyle(scrollTrack);
-            const padding = (parseFloat(style.paddingLeft) || 0) +
-                (parseFloat(style.paddingRight) || 0);
-            const maxThumbTranslate = Math.max(0,
-                scrollTrack.clientWidth - thumb.clientWidth - padding);
-            const progress = maxTranslate > 0 ? currentTranslate / maxTranslate : 0;
-            thumb.style.transform = `translateX(${progress * maxThumbTranslate}px)`;
+document.addEventListener("DOMContentLoaded", () => {
+    const catalog = document.querySelector(".catalog");
+    if (!catalog) return;
+    const track = catalog.querySelector(".carousel-track");
+    const wrapper = catalog.querySelector(".carousel-track-wrapper");
+    const prev = catalog.querySelector(".prev-btn");
+    const next = catalog.querySelector(".next-btn");
+    const thumb = catalog.querySelector(".carousel-scrollbar-thumb");
+    const dots = catalog.querySelector(".catalog_dots");
+    const toggle = catalog.querySelector(".catalog_toggle");
+    const mobile = window.matchMedia("(max-width: 699px)");
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const cards = Array.from(track.children);
+    let expanded = false;
+    function maxScroll() { return Math.max(0, wrapper.scrollWidth - wrapper.clientWidth); }
+    function step() {
+        return cards.length ? cards[0].getBoundingClientRect().width +
+            (parseFloat(getComputedStyle(track).columnGap) || 0) : 0;
+    }
+    function scrollTo(left) {
+        wrapper.scrollTo({left: Math.max(0, Math.min(maxScroll(), left)),
+            behavior: reducedMotion.matches ? "auto" : "smooth"});
+    }
+    function update() {
+        const max = maxScroll();
+        const position = Math.max(0, Math.min(max, wrapper.scrollLeft));
+        prev.disabled = position < 1;
+        next.disabled = position >= max - 1;
+        if (thumb) {
+            const width = max ? wrapper.clientWidth / wrapper.scrollWidth : 1;
+            thumb.style.width = `${width * 100}%`;
+            thumb.style.left = `${(max ? position / max : 0) * (1 - width) * 100}%`;
         }
+        const buttons = Array.from(dots.children);
+        const page = position >= max - 1 && max > 0 ? buttons.length - 1 :
+            Math.min(buttons.length - 1, Math.round(position / (step() * 2 || 1)));
+        buttons.forEach((button, index) => {
+            if (index === page) button.setAttribute("aria-current", "true");
+            else button.removeAttribute("aria-current");
+        });
     }
-
-    function moveCarousel(direction) {
-        const card = track.querySelector(".carousel-card");
-        if (!card) return;
-
-        const gap = parseFloat(window.getComputedStyle(track).columnGap) || 0;
-        const step = card.getBoundingClientRect().width + gap;
-        currentTranslate += direction * step;
-        updateCarousel();
+    function rebuildDots() {
+        dots.replaceChildren();
+        if (mobile.matches && !expanded) {
+            for (let index = 0; index < Math.ceil(cards.length / 2); index++) {
+                const button = document.createElement("button");
+                button.type = "button";
+                button.setAttribute("aria-label", `Страница товаров ${index + 1}`);
+                button.addEventListener("click", () => scrollTo(index * step() * 2));
+                dots.append(button);
+            }
+        }
+        update();
     }
-
-    nextBtn.addEventListener("click", () => moveCarousel(1));
-    prevBtn.addEventListener("click", () => moveCarousel(-1));
-    window.addEventListener("resize", updateCarousel);
-    updateCarousel();
+    function setExpanded(value) {
+        expanded = mobile.matches && value;
+        catalog.classList.toggle("catalog-expanded", expanded);
+        toggle.setAttribute("aria-expanded", String(expanded));
+        toggle.setAttribute("aria-label", expanded ? "Свернуть товары" : "Показать все товары");
+        wrapper.scrollLeft = 0;
+        rebuildDots();
+    }
+    prev.addEventListener("click", () => scrollTo(wrapper.scrollLeft - step()));
+    next.addEventListener("click", () => scrollTo(wrapper.scrollLeft + step()));
+    toggle.addEventListener("click", () => setExpanded(!expanded));
+    wrapper.addEventListener("scroll", update, {passive: true});
+    mobile.addEventListener("change", () => setExpanded(false));
+    new ResizeObserver(update).observe(wrapper);
+    rebuildDots();
 });

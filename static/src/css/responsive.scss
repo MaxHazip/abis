@@ -4,9 +4,6 @@ html { scroll-padding-top: 100px; }
 :focus-visible { outline: 2px solid #e57a1d; outline-offset: 3px; }
 .header_container { width: min(78.3%, 1325px); }
 .main_nav_list { mix-blend-mode: normal; }
-.hero-slider .slide { z-index: auto; }
-.hero-slider .slide picture, .hero-slider .slide img { display: block; width: 100%; height: 100%; }
-.hero-slider .slide img { object-fit: cover; }
 .form_title_break { display: block; }
 .form_title { text-transform: uppercase; }
 .catalog-carousel-section {
@@ -49,7 +46,6 @@ html { scroll-padding-top: 100px; }
     .header_container { width: 78.3%; padding: 4px 2.5%; border-radius: 0 0 2.1vw 2.1vw; }
     .header_logo { width: clamp(36px, 4vw, 50px); }
     .main_nav_list { width: 83%; display: flex; font-size: clamp(10px, 1.15vw, 15px); gap: 12px; }
-    .hero-slider { aspect-ratio: 1.8; }
     .catalog-carousel-section { width: 83%; padding-block: 9.7vw 6.2vw; }
     .catalog-carousel-section .catalog { --card-gap: clamp(14px, 2.6vw, 32px); padding: 1.8vw 6.8vw 2.1vw; border-radius: clamp(24px, 3.4vw, 42px); }
     .catalog-carousel-section .catalog .carousel-track .carousel-card { padding: clamp(9px, 1.4vw, 20px); border-radius: clamp(19px, 2.8vw, 32px); font-size: clamp(10px, 1.2vw, 15px); line-height: 1.15; }
@@ -143,8 +139,6 @@ html { scroll-padding-top: 100px; }
     .main_nav_list { display: none; }
     .menu-open .main_nav_list { display: flex; position: absolute; top: 16px; left: 56px; z-index: 10; flex-direction: column; align-items: stretch; width: max-content; max-width: calc(100vw - 88px); padding: 12px 14px; border-radius: 15px; background: #000; color: #fff; font-size: 12px; gap: 0; box-shadow: 0 5px 18px #0002; }
     .main_nav_list a { display: block; padding: 8px 2px; line-height: 1.2; }
-    .hero-slider { aspect-ratio: 393 / 459; background: #082e5e; }
-    .hero-slider .slide:not(.has-mobile-image) img { object-fit: contain; }
     .catalog-carousel-section { width: 77%; padding-block: 33px 43px; }
     .catalog-carousel-section .catalog { --card-gap: 6.8vw; padding: 12px 6.6vw 10px; border-radius: 24px; }
     .catalog_mobile_header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; color: white; }

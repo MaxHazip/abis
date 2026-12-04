@@ -301,7 +301,14 @@ class HeroSlider(models.Model):
         verbose_name="Изображение для телефона",
         blank=True,
         null=True,
-        help_text="Портретный баннер. Если не задан, используется основное изображение."
+        help_text="Портретный баннер. Если не задан, используется готовый вариант производителя или основное изображение."
+    )
+    tablet_image = models.ImageField(
+        upload_to="slider/tablet/",
+        verbose_name="Изображение для планшета",
+        blank=True,
+        null=True,
+        help_text="Горизонтальный баннер для планшета. Если не задан, используется готовый вариант производителя или основное изображение."
     )
     position = models.PositiveIntegerField(
         default=0,
@@ -322,6 +329,23 @@ class HeroSlider(models.Model):
         verbose_name = "Слайд на главной"
         verbose_name_plural = "Слайды на главной"
         ordering = ["position"]
+
+    @property
+    def responsive_banner(self):
+        """Built-in variants of the supplied brand banners; custom uploads take priority."""
+        identity = " ".join((self.title or "", self.image.name or "", self.link or "")).casefold()
+        for slug, names in (
+            ("eltex", ("eltex", "элтекс", "элtex")),
+            ("aquarius", ("aquarius", "аквариус")),
+            ("katyusha", ("katyusha", "катюша")),
+        ):
+            if any(name in identity for name in names):
+                return {
+                    "mobile": f"banners/{slug}-mobile.jpg",
+                    "tablet_small": f"banners/{slug}-tablet-small.jpg",
+                    "tablet_large": f"banners/{slug}-tablet-large.jpg",
+                }
+        return None
 
     def __str__(self):
         if self.title:

@@ -1,12 +1,10 @@
 import { defineConfig } from 'vite'
 import path from 'path'
 
-export default defineConfig(({ command, mode }) => {
-    const isProduction = mode === 'production';
-
+export default defineConfig(() => {
     return {
         plugins: [], 
-        base: isProduction ? '/static/' : '/',
+        base: '/static/',
         build: {
             cssMinify: 'lightningcss',
             manifest: true,

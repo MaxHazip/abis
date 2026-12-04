@@ -3,6 +3,7 @@
         <div class="about_wrapper">
             <div class="about_content">
                 <div class="about_text">
+                    {% if site_settings.logo_header %}<img class="about_mobile_logo" src="{{ site_settings.logo_header.url }}" alt="">{% endif %}
                     <p class="about_text_paragraph">{{ site_settings.seo_description }}</p>
                 </div>
                 <h2 class="about_indicators_title">Почему именно мы?</h2>
@@ -22,7 +23,7 @@
                 </ul>
             </div>
             {% if site_settings.logo_header %}
-            <img class="about_logo" src="{{ site_settings.logo_header.url }}"></img>
+            <img class="about_logo" src="{{ site_settings.logo_header.url }}" alt="Логотип компании">
             {% endif %}
         </div>
     </div>

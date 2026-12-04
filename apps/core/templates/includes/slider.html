@@ -1,7 +1,24 @@
-<section class="hero-slider">
+{% load static %}
+<section class="hero-slider" aria-label="Предложения компании">
     <div class="slider-wrapper">
         {% for slide in slider %}
-        <div class="slide" style="background-image:url('{{ slide.image.url }}')"></div>
+        {% with preset=slide.responsive_banner %}
+        <div class="slide{% if forloop.first %} active{% endif %}">
+            <picture>
+                {% if slide.mobile_image %}
+                    <source media="(max-width: 699px)" srcset="{{ slide.mobile_image.url }}">
+                {% elif preset %}
+                    <source media="(max-width: 699px)" srcset="{% static preset.mobile %}" width="393" height="459">
+                {% endif %}
+                {% if slide.tablet_image %}
+                    <source media="(max-width: 1200px)" srcset="{{ slide.tablet_image.url }}">
+                {% elif preset %}
+                    <source media="(max-width: 1200px)" srcset="{% static preset.tablet_small %} 746w, {% static preset.tablet_large %} 1193w" sizes="100vw" width="1193" height="661">
+                {% endif %}
+                <img src="{{ slide.image.url }}" alt="{{ slide.title|default:'Предложение компании' }}">
+            </picture>
+        </div>
+        {% endwith %}
         {% endfor %}
     </div>
 </section>

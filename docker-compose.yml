@@ -48,6 +48,8 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
+      frontend-build:
+        condition: service_completed_successfully
     networks:
       - app-network
 
@@ -68,8 +70,18 @@ services:
     networks:
       - app-network
 
+  frontend-build:
+    image: node:22-alpine
+    working_dir: /app
+    volumes:
+      - .:/app
+    command: sh -c "npm ci && npm run build"
+    restart: "no"
+    networks:
+      - app-network
+
   vite:
-    image: node:20-alpine
+    image: node:22-alpine
     container_name: abis_vite
     restart: unless-stopped
     working_dir: /app
@@ -77,7 +89,10 @@ services:
       - .:/app
     ports:
       - "5173:5173"
-    command: sh -c "npm install && npm run dev "
+    command: npm run dev
+    depends_on:
+      frontend-build:
+        condition: service_completed_successfully
     networks:
       - app-network
       

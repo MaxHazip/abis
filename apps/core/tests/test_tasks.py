@@ -1283,9 +1283,9 @@ class PageTests(TestCase):
 
     def test_health_check_405(self):
     
-            response =  self.client.post("/health/")
-            
-            self.assertEqual(response.status_code, 405)
+        response =  self.client.post("/health/")
+        
+        self.assertEqual(response.status_code, 405)
 
         
 

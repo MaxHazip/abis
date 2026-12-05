@@ -1281,6 +1281,12 @@ class PageTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json(), {"status": "ok"})
 
+    def test_health_check_405(self):
+    
+            response =  self.client.post("/health/")
+            
+            self.assertEqual(response.status_code, 405)
+
         
 
 

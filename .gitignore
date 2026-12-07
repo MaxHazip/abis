@@ -92,3 +92,4 @@ docker-compose.override.yml
 *.pid
 celerybeat-schedule
 celerybeat.pid
+nginx/certs/

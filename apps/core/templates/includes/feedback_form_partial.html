@@ -12,6 +12,10 @@
         <p>{{ form.text.errors }}{{ form.text }}</p>
         <p class="privacy_row">{{ form.privacy.errors }}{{ form.privacy }}{{ form.privacy.label_tag }}</p>
     <input type="submit" class="form_submit_button" value="Отправить">
+    <div class="feedback_error" id="feedbackRateLimitError" role="alert" hidden>
+        <strong>Слишком много попыток отправки.</strong>
+        <span>Пожалуйста, подождите немного и попробуйте снова.</span>
+    </div>
     {% if feedback_success %}
         <div class="feedback_success" role="status" aria-live="polite" aria-atomic="true">
             <span class="feedback_success_icon" aria-hidden="true">✓</span>

@@ -276,6 +276,31 @@ label[for="id_privacy"] {
     font-weight: 700;
 }
 
+.feedback_error {
+    margin-top: 14px;
+    padding: 10px 12px;
+    border: 1px solid #e8b3a5;
+    border-radius: 14px;
+    background: #fff1ed;
+    color: #8b220d;
+    font-size: clamp(10px, 1.4vw, 14px);
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+
+    strong, span {
+        display: block;
+    }
+
+    strong {
+        margin-bottom: 2px;
+        font-weight: 700;
+    }
+}
+
+.feedback_error[hidden] {
+    display: none;
+}
+
 #feedbackForm .form_submit_button {
 
     width: 120px;

@@ -10,6 +10,7 @@ import '../css/footer.scss'
 import '../css/form.scss'
 import '../css/responsive.scss'
 import './mobile_menu'
+import './feedback_form'
 import 'vite/modulepreload-polyfill';
 
 document.addEventListener('DOMContentLoaded', () => {

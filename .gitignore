@@ -94,3 +94,5 @@ celerybeat-schedule
 celerybeat.pid
 nginx/certs/
 nginx/acme-webroot/
+letsencrypt
+certbot-work

@@ -1,0 +1,11 @@
+services:
+  certbot:
+    image: certbot/certbot
+    restart: no
+    profiles:
+      - acme
+    volumes:
+      - ./nginx/acme-webroot:/var/www/certbot:rw
+      - ./nginx/letsencrypt:/etc/letsencrypt:rw
+      - ./nginx/certbot-work:/var/lib/letsencrypt:rw
+    

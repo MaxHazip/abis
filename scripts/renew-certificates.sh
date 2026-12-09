@@ -8,8 +8,6 @@ PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"
 
 cd "$PROJECT_ROOT" || exit 1
 
-docker compose run --rm certbot renew --webroot -w /var/www/certbot --quiet
-
 COMPOSE=(
     docker compose
     -f docker-compose.prod.yml

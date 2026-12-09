@@ -1,7 +1,7 @@
 services:
   certbot:
     image: certbot/certbot
-    restart: no
+    restart: "no"
     profiles:
       - acme
     volumes:

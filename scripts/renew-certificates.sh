@@ -2,19 +2,26 @@
 
 set -euo pipefail
 
-SCRIPT_DIR = "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-PROJECT_ROOT = "$(git -C "$SCRIPT_DIR" rev-parse --show-toplevel)"
+SCRIPT_DIR="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
+
+PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"
 
 cd "$PROJECT_ROOT" || exit 1
 
-if (! docker compose run --rm certbot renew --webroot -w /var/www/certbot --quiet) then
+docker compose run --rm certbot renew --webroot -w /var/www/certbot --quiet
 
-    exit 1
+COMPOSE=(
+    docker compose \
+    -f docker-compose.prod.yml \
+    -f docker-compose.ssl.yml \
+    -f docker-compose.acme.yml \
+    run --rm --no-deps certbot --version -T
+)    
 
-fi
+"${COMPOSE[@]}" compose exec -T nginx nginx -t
 
-alias dcssl='docker compose -f docker-compose.prod.yml -f docker-compose.ssl.yml'    
 
-dcssl exec nginx nginx -t
 
-dcssl exec nginx nginx -s reload
+"${COMPOSE[@]}" compose exec -T nginx nginx -s reload
+
+echo "Successfull"

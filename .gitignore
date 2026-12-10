@@ -96,3 +96,4 @@ nginx/certs/
 nginx/acme-webroot/
 letsencrypt
 certbot-work
+backups/

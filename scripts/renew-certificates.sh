@@ -8,18 +8,13 @@ PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"
 
 cd "$PROJECT_ROOT" || exit 1
 
-COMPOSE=(
-    docker compose
-    -f docker-compose.prod.yml
-    -f docker-compose.ssl.yml
-    -f docker-compose.acme.yml
-)
+COMPOSE=(docker compose "$@")
 
-"${COMPOSE[@]}" run --rm --no-deps certbot renew \
+"${COMPOSE[@]}" run -T --rm --no-deps certbot renew \
     --webroot -w /var/www/certbot --quiet
 
 "${COMPOSE[@]}" exec -T nginx nginx -t
 
 "${COMPOSE[@]}" exec -T nginx nginx -s reload
 
-echo "Successfull"
+echo "Successful"

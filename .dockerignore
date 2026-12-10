@@ -24,3 +24,4 @@ nginx/certs/
 nginx/acme-webroot/
 nginx/letsencrypt/
 nginx/certbot-work/
+backups/

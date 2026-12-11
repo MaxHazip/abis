@@ -25,13 +25,11 @@ FILENAME="abis_$(date -u +"%Y-%m-%d_%H-%M-%S")_${RAND_PART}.tar.gz"
 
 BACKUP_PATH="backups/media/$FILENAME"
 
-COMPOSE=(docker compose "$@")
-
 "${COMPOSE[@]}" exec -T nginx \
         tar -czf - -C /app/media . \
         >| "$TEMP_FILE"
 
-if gzip -t "$TEMP_FILE" && tar -tzf "$TEMP_FILE"; then    
+if gzip -t "$TEMP_FILE" && [ -n "$(tar -tzf "$TEMP_FILE")"]; then    
 
     ln -T -- "$TEMP_FILE" "$BACKUP_PATH"
     echo "$BACKUP_PATH"

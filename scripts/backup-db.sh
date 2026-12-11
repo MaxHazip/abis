@@ -12,20 +12,24 @@ COMPOSE=(docker compose "$@")
 
 umask 077
 
-FILENAME=abis_$(date -u "%Y-%m-%d_%H-%M-%S").dump
+mkdir -p backups/db
+
+FILENAME=abis_$(date -u "%Y-%m-%d_%H-%M-%S").mktemp
+
+BACKUP_PATH="backups/db/$FILENAME"
+
+trap 'rm -f -- "$BACKUP_PATH"' EXIT
 
 "${COMPOSE[@]}" exec -T db sh -c \
         'exec pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc' \
-        > backups/db/$FILENAME
+        > "BACKUP_PATH"
 
 ls -lh backups/db/
 
 file backups/db/manual.dump
 
-if ! docker compose -f docker-compose.prod.yml \
-    exec -T db pg_restore --list \
-    < backups/db/manual.dump; then
+if "${COMPOSE[@]}" exec -T db pg_restore --list < "$BACKUP_PATH"; then
 
-        trap rm -v "backups/db/$FILENAME" EXIT
+        trap - EXIT
 
 fi

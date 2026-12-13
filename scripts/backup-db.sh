@@ -32,7 +32,7 @@ BACKUP_PATH="$BACKUP_DIR/$FILENAME"
 
 
 
-if "${COMPOSE[@]}" exec -T db pg_restore --list < "$TEMP_FILE"; then
+if "${COMPOSE[@]}" exec -T db pg_restore --list < "$TEMP_FILE" >&2; then
 
         ln -T -- "$TEMP_FILE" "$BACKUP_PATH"
         echo "$BACKUP_PATH"

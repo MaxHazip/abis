@@ -110,12 +110,12 @@ fi
     sha256sum -c SHA256SUMS
 )
 
+mv -nT -- "$TEMP_DIR" "$FINAL_DIR"
+
 if [[ -e "$TEMP_DIR" ]]; then
     echo "Failed to publish backup set" >&2
     exit 1
 fi
-
-mv -nT -- "$TEMP_DIR" "$FINAL_DIR"
 
 TEMP_DIR=""
 

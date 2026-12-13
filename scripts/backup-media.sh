@@ -13,9 +13,11 @@ COMPOSE=(docker compose "$@")
 
 umask 077
 
-mkdir -p backups/media
+BACKUP_DIR="${BACKUP_DIR:-backups/media}"
 
-TEMP_FILE="$(mktemp backups/media/.abis_XXXXXX)"
+mkdir -p "$BACKUP_DIR"
+
+TEMP_FILE="$(mktemp "$BACKUP_DIR/.abis_XXXXXX")"
 
 trap 'rm -f -- "$TEMP_FILE"' EXIT
 
@@ -23,13 +25,15 @@ RAND_PART="${TEMP_FILE##*.abis_}"
 
 FILENAME="abis_$(date -u +"%Y-%m-%d_%H-%M-%S")_${RAND_PART}.tar.gz"
 
-BACKUP_PATH="backups/media/$FILENAME"
+BACKUP_PATH="$BACKUP_DIR/$FILENAME"
 
 "${COMPOSE[@]}" exec -T nginx \
         tar -czf - -C /app/media . \
         >| "$TEMP_FILE"
 
-if gzip -t "$TEMP_FILE" && [ -n "$(tar -tzf "$TEMP_FILE")"]; then    
+if gzip -t "$TEMP_FILE" \
+    && LISTING="$(tar -tzf "$TEMP_FILE")" \
+    && [ -n "$LISTING" ]; then
 
     ln -T -- "$TEMP_FILE" "$BACKUP_PATH"
     echo "$BACKUP_PATH"

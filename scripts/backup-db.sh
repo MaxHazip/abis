@@ -12,9 +12,11 @@ COMPOSE=(docker compose "$@")
 
 umask 077
 
-mkdir -p backups/db
+BACKUP_DIR="${BACKUP_DIR:-backups/db}"
 
-TEMP_FILE="$(mktemp backups/db/.abis_XXXXXX)"
+mkdir -p "$BACKUP_DIR"
+
+TEMP_FILE="$(mktemp "$BACKUP_DIR/.abis_XXXXXX")"
 
 trap 'rm -f -- "$TEMP_FILE"' EXIT
 
@@ -22,7 +24,7 @@ RAND_PART="${TEMP_FILE##*.abis_}"
 
 FILENAME="abis_$(date -u +"%Y-%m-%d_%H-%M-%S")_${RAND_PART}.dump"
 
-BACKUP_PATH="backups/db/$FILENAME"
+BACKUP_PATH="$BACKUP_DIR/$FILENAME"
 
 "${COMPOSE[@]}" exec -T db sh -c \
         'exec pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc' \

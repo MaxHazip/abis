@@ -4,7 +4,7 @@ services:
     environment:
       POSTGRES_DB: abis_restore
       POSTGRES_USER: restore_user
-      POSTGRES_PASSWORD: ${RESTORE_POSTGRES_PASSWORD}
+      POSTGRES_PASSWORD: ${RESTORE_POSTGRES_PASSWORD:?Set restore password}
     volumes:
       - restore_db_data:/var/lib/postgresql/data
     healthcheck:

@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 
+
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
@@ -24,7 +25,24 @@ if ! flock -n 9; then
     exit 1
 fi
 
+ALL_BACKUPS=()
 BACKUPS=()
+
+FIND_RESULTS="$(mktemp)"
+
+trap 'rm -f -- "$FIND_RESULTS"' EXIT
+
+if ! find backups/sets \
+    -mindepth 1 \
+    -maxdepth 1 \
+    -type d \
+    -name 'set_*' \
+    -print0 > "$FIND_RESULTS"; then
+
+    echo "Failed to find backup sets" >&2
+    exit 1
+
+fi
 
 while IFS= read -r -d '' BACKUP_PATH; do
 
@@ -38,24 +56,73 @@ while IFS= read -r -d '' BACKUP_PATH; do
         continue
     fi
 
-    BACKUPS+=("$BACKUP_PATH")
+    ALL_BACKUPS+=("$BACKUP_PATH")
 
 
 
-done < <(
-    find backups/sets \
-        -mindepth 1 \
-        -maxdepth 1 \
-        -type d \
-        -name 'set_*' \
-        -print0
-)
+done < "$FIND_RESULTS"
 
-if (( ${#BACKUPS[@]} > 0 )); then
-    mapfile -t BACKUPS < <(
-        printf '%s\n' "${BACKUPS[@]}" | LC_ALL=C sort -r
-    )
+if (( ${#ALL_BACKUPS[@]} > 0 )); then
+
+    SORTED_BACKUPS="$(
+        printf '%s\n' "${ALL_BACKUPS[@]}" | LC_ALL=C sort -r
+    )"
+
+    mapfile -t ALL_BACKUPS <<< "$SORTED_BACKUPS"
+
 fi
+
+shopt -s nullglob
+
+validate_set_structure() {
+
+    local set_dir="$1"
+
+    local -a dump_files=("$set_dir"/*.dump)
+    local -a media_files=("$set_dir"/*.tar.gz)
+
+    if (( ${#dump_files[@]} != 1 || ${#media_files[@]} != 1 )); then
+        echo "Invalid backup set structure: $set_dir" >&2
+        return 1
+    fi
+
+    local file
+
+    for file in \
+        "${dump_files[0]}" \
+        "${media_files[0]}" \
+        "$set_dir/SHA256SUMS"; do
+
+        if [[ ! -f "$file" || ! -s "$file" || -L "$file" ]]; then
+            echo "Invalid backup file: $file" >&2
+            return 1
+        fi
+
+    done
+
+    return 0
+
+}
+
+NEWEST_VALID=true
+
+for set_dir in "${ALL_BACKUPS[@]}"; do
+
+    if ! validate_set_structure "$set_dir"; then
+
+        echo "Warning: skipping incomplete set: $set_dir" >&2
+
+        if [[ "$set_dir" == "${ALL_BACKUPS[0]}" ]]; then
+            NEWEST_VALID=false
+        fi
+
+        continue
+
+    fi
+
+    BACKUPS+=("$set_dir")
+
+done
 
 BACKUPS_TO_DELETE=()
 
@@ -82,51 +149,37 @@ done
 echo "Retention: $KEEP_BACKUPS"
 echo "Found backup sets: ${#BACKUPS[@]}"
 
-DELETED_COUNT=0
+if [[ "$DRY_RUN" == false && "$NEWEST_VALID" == false ]]; then
+
+    echo "Newest backup set is incomplete. Rotation aborted" >&2
+    exit 1
+
+fi
 
 if [[ "$DRY_RUN" == false ]] && (( ${#BACKUPS_TO_DELETE[@]} > 0 )); then
 
-    NEWEST_SET="${BACKUPS[0]}"
-
-    shopt -s nullglob
+    NEWEST_SET="${ALL_BACKUPS[0]}"
 
     DUMP_FILES=("$NEWEST_SET"/*.dump)
-
     MEDIA_BACKUPS=("$NEWEST_SET"/*.tar.gz)
-
-
-    if (( ${#DUMP_FILES[@]} != 1 || ${#MEDIA_BACKUPS[@]} != 1 )); then
-        echo "Invalid backup set structure" >&2
-        exit 1
-    fi
-
-    DUMP_FILE="${DUMP_FILES[0]}"
-    MEDIA_BACKUP="${MEDIA_BACKUPS[0]}"
-
-    SUM_FILE="$NEWEST_SET"/SHA256SUMS
-
-    for file in "$DUMP_FILE" "$MEDIA_BACKUP" "$SUM_FILE"; do
-        if [[ ! -f "$file" || ! -s "$file" || -L "$file" ]]; then
-            echo "Invalid backup file: $file" >&2
-            exit 1
-        fi
-    done
 
     (
         cd "$NEWEST_SET"
 
-        if ! sha256sum \
-            "$(basename "$DUMP_FILE")" \
-            "$(basename "$MEDIA_BACKUP")" \
+        if ! sha256sum -- \
+            "$(basename "${DUMP_FILES[0]}")" \
+            "$(basename "${MEDIA_BACKUPS[0]}")" \
             | cmp -s -- SHA256SUMS -; then
 
-            echo "Backup integrity check failed" >&2
+            echo "Backup integrity check failed: $NEWEST_SET" >&2
             exit 1
 
         fi
     )
 
 fi
+
+DELETED_COUNT=0
 
 for dir in "${BACKUPS_TO_DELETE[@]}"; do
 

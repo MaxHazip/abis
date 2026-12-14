@@ -70,8 +70,6 @@ for service in "${REQUIRED_SERVICES[@]}"; do
 
 done
 
-NEED_RESTART=false
-
 NEED_RESTART=true
 
 "${COMPOSE[@]}" stop web celery-beat
@@ -87,7 +85,10 @@ fi
 
 if [[ "$NEED_RESTART" == true ]]; then
 
-    if ! "${COMPOSE[@]}" start web celery celery-beat; then
+    if ! "${COMPOSE[@]}" start \
+    --wait \
+    --wait-timeout 120 \
+    web celery celery-beat; then
 
         echo "Failed to restart services" >&2
         exit 1
@@ -108,7 +109,8 @@ fi
         > SHA256SUMS
 
     sha256sum -c SHA256SUMS
-)
+    
+) 
 
 mv -nT -- "$TEMP_DIR" "$FINAL_DIR"
 

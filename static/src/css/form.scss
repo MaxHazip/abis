@@ -126,15 +126,9 @@
 
 }
 
-#feedbackForm > p {
+#feedbackForm > .feedback_field {
 
     margin-bottom: 10px;
-
-}
-
-#feedbackForm > p:last-child {
-
-    margin-bottom: 0px;
 
 }
 
@@ -241,64 +235,76 @@ label[for="id_privacy"] {
 
 }
 
-.feedback_success {
-    display: flex;
-    align-items: flex-start;
-    gap: 10px;
-    margin-top: 14px;
-    padding: 10px 12px;
-    border: 1px solid #aed5b5;
-    border-radius: 14px;
-    background: #f0faf1;
-    color: #245a36;
-    font-size: clamp(10px, 1.4vw, 14px);
+#feedbackForm .errorlist {
+    margin: 5px 0 7px;
+    padding: 5px 9px;
+    border-inline-start: 2px solid #bd612a;
+    border-radius: 0 8px 8px 0;
+    background: #fff3e8;
+    color: #793619;
+    list-style: none;
+    font-size: clamp(11px, 1.15vw, 14px);
     line-height: 1.4;
     overflow-wrap: anywhere;
-
-    strong, span:not(.feedback_success_icon) {
-        display: block;
-    }
-
-    strong {
-        font-weight: 700;
-        margin-bottom: 2px;
-    }
 }
 
-.feedback_success_icon {
+.feedback_field:has(.errorlist) > :is(input, textarea) {
+    outline: 1px solid #bd612a;
+}
+
+.feedback_field:has(.errorlist) > :is(input, textarea):focus-visible {
+    outline-width: 2px;
+}
+
+.feedback_notice {
+    display: flex;
+    align-items: flex-start;
+    gap: clamp(8px, 1vw, 12px);
+    margin-block-start: 14px;
+    padding: clamp(9px, 1.1vw, 14px);
+    border: 1px solid #e8a970;
+    border-radius: 16px;
+    background: #fffaf4;
+    color: #57331f;
+    font-size: clamp(11px, 1.25vw, 15px);
+    line-height: 1.4;
+}
+
+.feedback_notice[hidden] {
+    display: none;
+}
+
+.feedback_notice_icon {
     display: grid;
     place-items: center;
-    flex: 0 0 1.8em;
-    height: 1.8em;
+    flex: 0 0 2em;
+    height: 2em;
     border-radius: 50%;
-    background: #347445;
-    color: #fff;
+    background: #f7ceaa;
+    color: #763711;
+    font-weight: 800;
+}
+
+.feedback_notice_text {
+    display: grid;
+    gap: 3px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.feedback_notice_text strong {
+    color: #472414;
     font-weight: 700;
 }
 
 .feedback_error {
-    margin-top: 14px;
-    padding: 10px 12px;
-    border: 1px solid #e8b3a5;
-    border-radius: 14px;
-    background: #fff1ed;
-    color: #8b220d;
-    font-size: clamp(10px, 1.4vw, 14px);
-    line-height: 1.4;
-    overflow-wrap: anywhere;
-
-    strong, span {
-        display: block;
-    }
-
-    strong {
-        margin-bottom: 2px;
-        font-weight: 700;
-    }
+    border-color: #cd854f;
+    background: #fff1e3;
 }
 
-.feedback_error[hidden] {
-    display: none;
+.feedback_error .feedback_notice_icon {
+    background: #98471d;
+    color: #fff;
 }
 
 #feedbackForm .form_submit_button {

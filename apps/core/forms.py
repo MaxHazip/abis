@@ -6,6 +6,7 @@ class FeedbackForm(forms.ModelForm):
     full_name = forms.CharField(
         required=False,
         max_length=212,
+        error_messages={'max_length': 'ФИО должно содержать не более %(limit_value)d символов.'},
         widget=forms.TextInput(attrs={
             'placeholder': 'ФИО', 'class': 'form_last_name',
             'autocomplete': 'name', 'aria-label': 'ФИО', 'required': True,
@@ -20,6 +21,7 @@ class FeedbackForm(forms.ModelForm):
             for index, field in enumerate(('last_name', 'first_name', 'middle_name')):
                 data[field] = parts[index] if index < len(parts) else ''
         super().__init__(data, *args, **kwargs)
+        self.fields['privacy'].required = True
 
     class Meta: 
         model = models.Feedback
@@ -32,6 +34,28 @@ class FeedbackForm(forms.ModelForm):
             'text', 
             'privacy'
         ]
+        error_messages = {
+            'last_name': {
+                'required': 'Введите фамилию.',
+                'max_length': 'Фамилия должна содержать не более %(limit_value)d символов.',
+            },
+            'first_name': {
+                'required': 'Введите имя.',
+                'max_length': 'Имя должно содержать не более %(limit_value)d символов.',
+            },
+            'middle_name': {
+                'max_length': 'Отчество должно содержать не более %(limit_value)d символов.',
+            },
+            'phone_number': {
+                'required': 'Введите номер телефона.',
+                'invalid': 'Введите полный номер телефона, например +7 (900) 123-45-67.',
+            },
+            'email': {
+                'invalid': 'Введите корректный адрес электронной почты, например name@example.ru.',
+                'max_length': 'Адрес электронной почты должен содержать не более %(limit_value)d символов.',
+            },
+            'privacy': {'required': 'Подтвердите согласие на обработку персональных данных.'},
+        }
         widgets = {
             'text': forms.Textarea(
                 attrs={

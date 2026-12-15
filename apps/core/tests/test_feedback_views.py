@@ -37,6 +37,22 @@ class FeedbackSubmissionTests(TestCase):
         self.assertEqual(Feedback.objects.count(), 0)
         delay.assert_not_called()
 
+    def test_validation_messages_are_russian_when_browser_validation_is_disabled(self):
+        response = self.client.post(self.url, {
+            **self.data,
+            "phone_number": "+7(922)232-21",
+            "email": "demo@",
+            "privacy": "",
+        }, HTTP_HX_REQUEST="true")
+
+        self.assertContains(response, "Введите полный номер телефона")
+        self.assertContains(response, "Введите корректный адрес электронной почты")
+        self.assertContains(response, "Подтвердите согласие на обработку персональных данных.")
+        self.assertContains(response, 'value="+7(922)232-21"')
+        self.assertContains(response, 'value="demo@"')
+        self.assertNotContains(response, "Заявка успешно отправлена!")
+        self.assertFalse(Feedback.objects.exists())
+
     @patch("apps.core.views.send_feedback_notification_task.delay",
            side_effect=OperationalError("Broker unavailable"))
     def test_saved_submission_is_confirmed_if_broker_is_unavailable(self, delay):

@@ -35,7 +35,6 @@ html { scroll-padding-top: 100px; }
 #feedbackForm .privacy_row { display: flex; align-items: flex-start; gap: 4px; }
 #feedbackForm .privacy_row input { flex: none; margin: 2px 0 0; padding: 0; }
 #feedbackForm .privacy_row label { font-weight: 400; }
-#feedbackForm .errorlist { color: #8b220d; line-height: 1.3; overflow-wrap: anywhere; }
 .contacts a, .container_contacts { overflow-wrap: anywhere; }
 .container_img { display: block; width: auto; min-height: 90px; background-size: 54px auto; }
 .container_up { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr) minmax(0, .8fr); }
@@ -86,7 +85,7 @@ html { scroll-padding-top: 100px; }
     #feedbackForm input:not([type="checkbox"]):not([type="submit"]) { width: 53%; min-height: 0; }
     #feedbackForm #id_phone_number { width: 46%; }
     #feedbackForm #id_email { width: 51%; }
-    #feedbackForm > p { margin-bottom: .45vw; }
+    #feedbackForm > .feedback_field { margin-bottom: .45vw; }
     #feedbackForm input:not([type="checkbox"]), #feedbackForm textarea { font-size: clamp(9px, 1.05vw, 14px); padding-block: .35vw; background-size: .95em auto; background-position: 8px center; padding-left: 23px; }
     #feedbackForm textarea { display: block; width: 96%; min-height: 0; border-radius: 40px; }
     #feedbackForm input.form_submit_button { width: 30%; min-width: 70px; padding-left: 0; padding-right: 12px; margin-top: .6vw; background-position: 90% center; background-size: .75em; }
@@ -124,7 +123,7 @@ html { scroll-padding-top: 100px; }
     .form_block { padding: 3.4vw 3.4vw 1.5vw; border-radius: 4.6vw; }
     .form_block_title { font-size: 1.85vw; margin-bottom: 1.5vw; }
     #feedbackForm input:not([type="checkbox"]), #feedbackForm textarea { font-size: 1.55vw; padding-block: .7vw; }
-    #feedbackForm > p { margin-bottom: 1vw; }
+    #feedbackForm > .feedback_field { margin-bottom: 1vw; }
     label[for="id_privacy"] { font-size: 1.15vw; }
     .yandex_maps { grid-column: 1; grid-row: 2; aspect-ratio: 1.06; border-radius: 22px; }
     .footer_container { width: 80.6%; }
@@ -182,7 +181,7 @@ html { scroll-padding-top: 100px; }
     .form_block { grid-column: 2 / 12; grid-row: 1; width: 92%; justify-self: center; padding: 16px 17px 9px; border-radius: 24px; }
     .form_block_title { font-size: clamp(9px, 2.35vw, 14px); margin-bottom: 8px; }
     #feedbackForm input:not([type="checkbox"]), #feedbackForm textarea { font-size: clamp(9px, 2.2vw, 12px); padding: 3px 8px 3px 16px; background-size: 8px auto; background-position: 6px center; }
-    #feedbackForm > p { margin-bottom: 5px; }
+    #feedbackForm > .feedback_field { margin-bottom: 5px; }
     #feedbackForm .privacy_row input { width: 7px; height: 7px; }
     label[for="id_privacy"] { font-size: clamp(6px, 1.55vw, 9px); }
     #feedbackForm input.form_submit_button { font-size: 9px; margin-top: 2px; padding: 4px 10px 4px 0; background-position: 90% center; background-size: 7px auto; }

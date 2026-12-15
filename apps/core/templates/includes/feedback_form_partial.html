@@ -2,24 +2,34 @@
     id="feedbackForm"
     hx-post="{% url 'feedback' %}"
     hx-target="#feedbackForm"
-    hx-swap="outerHTML"    
+    hx-swap="outerHTML"
+    novalidate
 >
-        {% csrf_token %}
-        {{ form.non_field_errors }}
-        <p>{{ form.full_name.errors }}{{ form.last_name.errors }}{{ form.first_name.errors }}{{ form.middle_name.errors }}{{ form.full_name }}</p>
-        <p>{{ form.phone_number.errors }}{{ form.phone_number }}</p>
-        <p>{{ form.email.errors }}{{ form.email }}</p>
-        <p>{{ form.text.errors }}{{ form.text }}</p>
-        <p class="privacy_row">{{ form.privacy.errors }}{{ form.privacy }}{{ form.privacy.label_tag }}</p>
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    <div class="feedback_field">
+        {{ form.full_name }}
+        {{ form.full_name.errors }}{{ form.last_name.errors }}{{ form.first_name.errors }}{{ form.middle_name.errors }}
+    </div>
+    <div class="feedback_field">{{ form.phone_number }}{{ form.phone_number.errors }}</div>
+    <div class="feedback_field">{{ form.email }}{{ form.email.errors }}</div>
+    <div class="feedback_field">{{ form.text }}{{ form.text.errors }}</div>
+    <div class="feedback_field">
+        <div class="privacy_row">{{ form.privacy }}{{ form.privacy.label_tag }}</div>
+        {{ form.privacy.errors }}
+    </div>
     <input type="submit" class="form_submit_button" value="Отправить">
-    <div class="feedback_error" id="feedbackRateLimitError" role="alert" hidden>
-        <strong>Слишком много попыток отправки.</strong>
-        <span>Пожалуйста, подождите немного и попробуйте снова.</span>
+    <div class="feedback_notice feedback_error" id="feedbackRateLimitError" role="alert" hidden>
+        <span class="feedback_notice_icon" aria-hidden="true">!</span>
+        <div class="feedback_notice_text">
+            <strong>Слишком много попыток отправки</strong>
+            <span>Подождите немного и попробуйте снова. Введённые данные сохранены в форме.</span>
+        </div>
     </div>
     {% if feedback_success %}
-        <div class="feedback_success" role="status" aria-live="polite" aria-atomic="true">
-            <span class="feedback_success_icon" aria-hidden="true">✓</span>
-            <div>
+        <div class="feedback_notice feedback_success" role="status" aria-live="polite" aria-atomic="true">
+            <span class="feedback_notice_icon" aria-hidden="true">✓</span>
+            <div class="feedback_notice_text">
                 <strong>Заявка успешно отправлена!</strong>
                 <span>Спасибо! Мы свяжемся с вами.</span>
             </div>

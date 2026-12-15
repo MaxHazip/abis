@@ -86,6 +86,7 @@ html { scroll-padding-top: 100px; }
     #feedbackForm #id_phone_number { width: 46%; }
     #feedbackForm #id_email { width: 51%; }
     #feedbackForm > .feedback_field { margin-bottom: .45vw; }
+    .feedback_control { --feedback-icon-offset: 8px; --feedback-icon-size: clamp(9px, 1vw, 13px); }
     #feedbackForm input:not([type="checkbox"]), #feedbackForm textarea { font-size: clamp(9px, 1.05vw, 14px); padding-block: .35vw; background-size: .95em auto; background-position: 8px center; padding-left: 23px; }
     #feedbackForm textarea { display: block; width: 96%; min-height: 0; border-radius: 40px; }
     #feedbackForm input.form_submit_button { width: 30%; min-width: 70px; padding-left: 0; padding-right: 12px; margin-top: .6vw; background-position: 90% center; background-size: .75em; }
@@ -182,6 +183,7 @@ html { scroll-padding-top: 100px; }
     .form_block_title { font-size: clamp(9px, 2.35vw, 14px); margin-bottom: 8px; }
     #feedbackForm input:not([type="checkbox"]), #feedbackForm textarea { font-size: clamp(9px, 2.2vw, 12px); padding: 3px 8px 3px 16px; background-size: 8px auto; background-position: 6px center; }
     #feedbackForm > .feedback_field { margin-bottom: 5px; }
+    .feedback_control { --feedback-icon-offset: 6px; --feedback-icon-size: 8px; }
     #feedbackForm .privacy_row input { width: 7px; height: 7px; }
     label[for="id_privacy"] { font-size: clamp(6px, 1.55vw, 9px); }
     #feedbackForm input.form_submit_button { font-size: 9px; margin-top: 2px; padding: 4px 10px 4px 0; background-position: 90% center; background-size: 7px auto; }

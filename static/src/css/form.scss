@@ -175,7 +175,6 @@ label[for="id_privacy"] {
     background-repeat: no-repeat;
     background-position: 10px 8px;
     padding-left: 25px;
-    background-image: url("../img/message.svg");
     color: rgba(229, 122, 29, 0.6);
     resize: none;
 
@@ -205,35 +204,31 @@ label[for="id_privacy"] {
 
 }
 
-.form_last_name {
-
-    background-image: url("../img/people.svg");
-
+.feedback_control {
+    position: relative;
 }
 
-.form_first_name {
-
-    background-image: url("../img/people.svg");
-
+.feedback_control > :is(input, textarea) {
+    display: block;
 }
 
-.form_middle_name {
-
-    background-image: url("../img/people.svg");
-
+.feedback_control::after {
+    content: "";
+    position: absolute;
+    inset-inline-start: var(--feedback-icon-offset, 10px);
+    top: 50%;
+    z-index: 1;
+    transform: translateY(-50%);
+    width: var(--feedback-icon-size, 12px);
+    height: var(--feedback-icon-size, 12px);
+    background: var(--feedback-icon) center / contain no-repeat;
+    pointer-events: none;
 }
 
-.form_phone {
-
-    background-image: url("../img/form_phone.svg");
-
-}
-
-.form_email {
-
-    background-image: url("../img/form_mail.svg");
-
-}
+.feedback_control_name { --feedback-icon: url("../img/people.svg"); }
+.feedback_control_phone { --feedback-icon: url("../img/form_phone.svg"); }
+.feedback_control_email { --feedback-icon: url("../img/form_mail.svg"); }
+.feedback_control_message { --feedback-icon: url("../img/message.svg"); }
 
 #feedbackForm .errorlist {
     margin: 5px 0 7px;
@@ -248,11 +243,11 @@ label[for="id_privacy"] {
     overflow-wrap: anywhere;
 }
 
-.feedback_field:has(.errorlist) > :is(input, textarea) {
+.feedback_field:has(.errorlist) .feedback_control > :is(input, textarea) {
     outline: 1px solid #bd612a;
 }
 
-.feedback_field:has(.errorlist) > :is(input, textarea):focus-visible {
+.feedback_field:has(.errorlist) .feedback_control > :is(input, textarea):focus-visible {
     outline-width: 2px;
 }
 

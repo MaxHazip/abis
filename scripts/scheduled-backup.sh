@@ -37,13 +37,32 @@ if [[ -e "$COPIED_SET" || -L "$COPIED_SET" ]]; then
     exit 1
 fi
 
-if ! rsync -av -- "$BACKUP_SET" "$OFFSITE_DIR/"; then
+cleanup() {
+    local exit_code=$?
+
+    if [[ -n "$TEMP_DIR" && -d "$TEMP_DIR" ]]; then
+        if ! rm -rf -- "$TEMP_DIR"; then
+            echo "Failed to remove temporary backup" >&2
+            exit_code=1
+        fi
+    fi
+
+    exit "$exit_code"
+}
+
+TEMP_DIR="$(mktemp -d "$OFFSITE_DIR/.tmp_$(basename "$BACKUP_SET")_XXXXXX")"
+
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+if ! rsync -av -- "$BACKUP_SET/" "$TEMP_DIR/"; then
     echo "Backup transfer failed" >&2
     exit 1
 fi
 
 (
-    cd "$COPIED_SET"
+    cd "$TEMP_DIR"
 
     shopt -s nullglob
 
@@ -55,6 +74,17 @@ fi
         exit 1
     fi
 
+    for file in \
+        "${DUMP_FILES[0]}" \
+        "${MEDIA_BACKUPS[0]}" \
+        SHA256SUMS; do
+    
+        if [[ ! -f "$file" || ! -s "$file" || -L "$file" ]]; then
+            echo "Invalid backup file: $file" >&2
+            exit 1
+        fi
+    done
+
     if ! sha256sum -- \
         "$(basename "${DUMP_FILES[0]}")" \
         "$(basename "${MEDIA_BACKUPS[0]}")" \
@@ -64,5 +94,16 @@ fi
         exit 1
     fi
 )
+
+mv -nT -- "$TEMP_DIR" "$COPIED_SET"
+
+if [[ -e "$TEMP_DIR" || -L "$TEMP_DIR" ]]; then
+    echo "Failed to publish external backup set" >&2
+    exit 1
+fi
+
+TEMP_DIR=""
+
+echo "External backup set published: $COPIED_SET" >&2
 
 ./scripts/rotate-backups.sh --apply

@@ -32,7 +32,7 @@ cleanup() {
         if ! "${COMPOSE[@]}" start \
             --wait \
             --wait-timeout 120 \
-            web celery celery-beat; then
+            web celery celery-beat >&2; then
 
             echo "Failed to restart services" >&2
             exit_code=1
@@ -75,8 +75,8 @@ done
 
 NEED_RESTART=true
 
-"${COMPOSE[@]}" stop web celery-beat
-"${COMPOSE[@]}" stop celery
+"${COMPOSE[@]}" stop web celery-beat >&2
+"${COMPOSE[@]}" stop celery >&2
 
 DB_BACKUP_PATH=$(BACKUP_DIR="$TEMP_DIR" ./scripts/backup-db.sh "$@")
 MEDIA_BACKUP_PATH=$(BACKUP_DIR="$TEMP_DIR" ./scripts/backup-media.sh "$@")
@@ -91,7 +91,7 @@ if [[ "$NEED_RESTART" == true ]]; then
     if ! "${COMPOSE[@]}" start \
     --wait \
     --wait-timeout 120 \
-    web celery celery-beat; then
+    web celery celery-beat >&2; then
 
         echo "Failed to restart services" >&2
         exit 1
@@ -111,9 +111,9 @@ fi
         "$(basename "$MEDIA_BACKUP_PATH")" \
         > SHA256SUMS
 
-    sha256sum -c SHA256SUMS
+    sha256sum -c SHA256SUMS >&2
 
-) 
+)
 
 mv -nT -- "$TEMP_DIR" "$FINAL_DIR"
 
@@ -124,4 +124,5 @@ fi
 
 TEMP_DIR=""
 
-echo "Backup set created: $FINAL_DIR"
+echo "Backup set created: $FINAL_DIR" >&2
+printf '%s\n' "$FINAL_DIR"

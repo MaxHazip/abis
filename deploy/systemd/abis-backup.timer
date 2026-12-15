@@ -1,0 +1,10 @@
+[Unit]
+Description=Daily ABIS backup
+
+[Timer]
+OnCalendar=*-*-* 03:00:00
+Persistent=false
+Unit=abis-backup.service
+
+[Install]
+WantedBy=timers.target

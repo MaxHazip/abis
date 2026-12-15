@@ -1,0 +1,12 @@
+[Unit]
+Description=ABIS backup
+Requires=docker.service
+After=docker.service
+
+[Service]
+Type=oneshot
+User=superuser
+WorkingDirectory=/home/superuser/Рабочий стол/abis
+Environment="OFFSITE_DIR=/home/superuser/abis-offsite"
+Environment="KEEP_BACKUPS=7"
+ExecStart=/usr/bin/bash scripts/scheduled-backup.sh -f docker-compose.prod.yml -f docker-compose.ssl.yml

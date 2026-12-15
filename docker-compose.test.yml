@@ -1,0 +1,45 @@
+name: abis-test
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: "no"
+    environment:
+      POSTGRES_DB: abis_test
+      POSTGRES_USER: abis_test
+      POSTGRES_PASSWORD: abis_test_password
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    restart: "no"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  tests:
+    image: abis:test
+    build:
+      context: .
+      dockerfile: Dockerfile.prod
+    restart: "no"
+    environment:
+      SECRET_KEY: "django-insecure-abis-test-only-key"
+      DEBUG: "False"
+      ALLOWED_HOSTS: "localhost,127.0.0.1,testserver"
+      POSTGRES_URL: "postgres://abis_test:abis_test_password@db:5432/abis_test"
+      REDIS_URL: "redis://redis:6379/1"
+      CELERY_BROKER_URL: "redis://redis:6379/0"
+      EMAIL_HOST: "127.0.0.1"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    command: ["pytest", "-ra", "--strict-markers"]

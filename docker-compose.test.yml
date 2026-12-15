@@ -43,3 +43,7 @@ services:
       redis:
         condition: service_healthy
     command: ["pytest", "-ra", "--strict-markers"]
+
+networks:
+  default:
+    internal: true

@@ -36,6 +36,11 @@ COPY pyproject.toml poetry.lock* ./
 RUN poetry config virtualenvs.create false \
     && poetry install --no-interaction --no-ansi --no-root
 
+RUN python -m pip install --upgrade \
+    "setuptools>=84.1.0" \
+    "wheel>=0.46.2" \
+    && python -m pip check
+
 COPY . .
 
 COPY --from=frontend /app/static/dist /app/static/dist
